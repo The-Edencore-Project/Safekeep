@@ -26,6 +26,15 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Save our real Safekeep lib
+        run: mv lib lib_safekeep
+
+      - name: Generate all native scaffolding
+        run: flutter create .
+
+      - name: Restore our Safekeep lib
+        run: rm -rf lib && mv lib_safekeep lib
+
       - name: Get Flutter packages
         run: flutter pub get
 
