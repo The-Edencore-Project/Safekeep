@@ -4,6 +4,7 @@ import 'screens/splash_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/new_entry_screen.dart';
 import 'screens/view_entry_screen.dart';
+import 'screens/settings_screen.dart';
 
 void main() {
   runApp(const SafekeepApp());
@@ -22,6 +23,7 @@ class SafekeepApp extends StatelessWidget {
         '/home': (context) => const HomeScreen(),
         '/new': (context) => const NewEntryScreen(),
         '/view': (context) => const ViewEntryScreen(),
+        '/settings': (context) => const SettingsScreen(),
       },
     );
   }
