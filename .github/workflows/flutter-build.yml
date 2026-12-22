@@ -49,3 +49,4 @@ jobs:
         with:
           name: safekeep-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
