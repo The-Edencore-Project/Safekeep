@@ -26,9 +26,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> load() async {
     final loaded = await storage.loadEntries();
-    setState(() {
-      entries = loaded;
-    });
+    if (mounted) {
+      setState(() {
+        entries = loaded;
+      });
+    }
   }
 
   @override
@@ -57,7 +59,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             SoftButton(
               label: 'Write something',
-              onTap: () => Navigator.pushNamed(context, '/new'),
+              onTap: () async {
+                await Navigator.pushNamed(context, '/new');
+                // ← This line tells the home screen to RELOAD after saving
+                load();
+              },
             ),
             const SizedBox(height: 32),
           ],
