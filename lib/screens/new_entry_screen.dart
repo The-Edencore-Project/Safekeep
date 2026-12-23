@@ -18,18 +18,42 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _bodyController = TextEditingController();
   final LocalStorageService storage = LocalStorageService();
+  bool _isSaving = false;
 
   Future<void> save() async {
-    final entry = MemoryEntry(
-      id: const Uuid().v4(),
-      createdAt: DateTime.now(),
-      title: _titleController.text,
-      body: _bodyController.text,
-    );
-    final all = await storage.loadEntries();
-    all.add(entry);
-    await storage.saveEntries(all);
-    if (mounted) Navigator.pop(context);
+    final title = _titleController.text.trim();
+    final body = _bodyController.text.trim();
+
+    if (title.isEmpty && body.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please write something first')),
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
+
+    try {
+      final entry = MemoryEntry(
+        id: const Uuid().v4(),
+        createdAt: DateTime.now(),
+        title: title.isEmpty ? 'Untitled' : title,
+        body: body,
+      );
+      final all = await storage.loadEntries();
+      all.add(entry);
+      await storage.saveEntries(all);
+
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -48,18 +72,21 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                   decoration: const InputDecoration(hintText: 'Title'),
                 ),
               ),
-              const SizedBox(height:16),
+              const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: TextField(
                   controller: _bodyController,
                   maxLines: null,
+                  minLines: 6,
                   decoration: const InputDecoration(hintText: 'Write here...'),
                 ),
               ),
-              const SizedBox(height:32),
-              SoftButton(label: 'Save', onTap: save),
-              const SizedBox(height:32),
+              const SizedBox(height: 32),
+              _isSaving
+                  ? const CircularProgressIndicator()
+                  : SoftButton(label: 'Save', onTap: save),
+              const SizedBox(height: 32),
             ],
           ),
         ),
