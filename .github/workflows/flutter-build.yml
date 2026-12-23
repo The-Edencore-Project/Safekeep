@@ -32,6 +32,9 @@ jobs:
       - name: Generate all native scaffolding
         run: flutter create .
 
+      - name: Remove the broken auto‑generated test folder
+        run: rm -rf test
+
       - name: Restore our Safekeep lib
         run: rm -rf lib && mv lib_safekeep lib
 
