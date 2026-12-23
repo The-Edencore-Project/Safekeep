@@ -78,3 +78,4 @@ class _ViewEntryScreenState extends State<ViewEntryScreen> {
     );
   }
 }
+
