@@ -1,16 +1,12 @@
-// lib/services/ai_download_service.dart
-import 'dart:io';
-import 'package:http/http.dart' as http;
-
+// AiDownloadService.dart
 class AiDownloadService {
-  Future<bool> hasEnoughRam() async {
-    // Simple placeholder for MVP
-    return true;
-  }
+  // 📥 This will handle downloading your local GGUF model from Hugging Face
+  bool isModelDownloaded = false;
+  String? localModelPath;
 
-  Future<void> downloadModel(String url, String savePath) async {
-    final response = await http.get(Uri.parse(url));
-    final file = File(savePath);
-    await file.writeAsBytes(response.bodyBytes);
+  Future<void> checkLocalModel() async {
+    // Later: check device storage for Qwen2‑0.5B‑Instruct.Q4_K_M.gguf
+    isModelDownloaded = false;
+    localModelPath = null;
   }
 }
