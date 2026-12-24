@@ -1,47 +1,49 @@
-// LocalAiService.dart
-import 'package:flutter/services.dart';
+import 'package:llamadart/llamadart.dart';
 
 class LocalAiService {
-  // 🔒 Core rule: NEVER overwrite the user's original text
-  // The AI ONLY returns an optional proposed rephrasing
-  Future<String?> gentleHelp(String userOriginalText) async {
-    // --------------------------
-    // This is where you will later call your local Qwen2‑0.5B GGUF model
-    // For now this is the safe placeholder
-    // --------------------------
-    const placeholderResponse = '''
-[OPTIONAL SUGGESTION ONLY]
-This is just an alternative way you *could* phrase this.
-Your original words are completely preserved and sacred.
-''';
+  LlamaEngine? _engine;
 
-    return placeholderResponse;
+  Future<void> loadModel(String modelPath) async {
+    _engine = LlamaEngine(LlamaBackend());
+    await _engine!.loadModel(modelPath);
   }
 
-  // 🛡️ EDENCORE VALIDATION LAYER
-  // This MUST run BEFORE any suggestion is shown to the user
+  Future<String?> gentleHelp(String userOriginalText) async {
+    if (_engine == null) return null;
+    final String prompt =
+        '<|im_start|>user\nProvide only one gentle alternative way to phrase this, do NOT change the meaning, do NOT try to fix their feelings: $userOriginalText<|im_end|>\n<|im_start|>assistant\n';
+    final StringBuffer buffer = StringBuffer();
+    await for (final String token in _engine!.generate(prompt)) {
+      buffer.write(token);
+    }
+    final String rawResponse = buffer.toString().trim();
+    final String finalProposal = '[OPTIONAL SUGGESTION ONLY]\n$rawResponse';
+    if (edencoreValidate(userOriginalText, finalProposal)) {
+      return finalProposal;
+    }
+    return null;
+  }
+
   bool edencoreValidate(String original, String proposedSuggestion) {
-    // Rule 1: Suggestion must NOT try to "fix" or dismiss feelings
-    final forbiddenPhrases = [
+    final List<String> forbiddenPhrases = [
       'you shouldn\'t',
       'don\'t feel',
       'just',
       'get over',
       'it\'s not that bad',
     ];
-
-    for (final phrase in forbiddenPhrases) {
+    for (final String phrase in forbiddenPhrases) {
       if (proposedSuggestion.toLowerCase().contains(phrase)) {
         return false;
       }
     }
-
-    // Rule 2: It cannot replace the original; it is only an alternative
-    // Rule 3: It must clearly label itself as an optional suggestion
     if (!proposedSuggestion.contains('[OPTIONAL SUGGESTION ONLY]')) {
       return false;
     }
-
     return true;
+  }
+
+  Future<void> dispose() async {
+    await _engine?.dispose();
   }
 }
