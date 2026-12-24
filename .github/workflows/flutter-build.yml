@@ -26,11 +26,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Accept Android SDK licenses   # <-- ADD THIS
+        run: yes | flutter doctor --android-licenses
+
       - name: Save our real Safekeep lib
         run: mv lib lib_safekeep
 
-      - name: Generate all native scaffolding
-        run: flutter create .
+      - name: Generate Android scaffolding
+        run: flutter create . --platforms=android
 
       - name: Remove the broken auto‑generated test folder
         run: rm -rf test
@@ -40,6 +43,9 @@ jobs:
 
       - name: Get Flutter packages
         run: flutter pub get
+
+      - name: Clean build cache
+        run: flutter clean
 
       - name: Analyse code
         run: flutter analyze --no-fatal-infos
