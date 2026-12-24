@@ -1,6 +1,7 @@
 name: safekeep
-description: A quiet, completely private personal notebook.
-version: 1.0.0+1
+description: A quiet, private space for the words and memories you hold close.
+publish_to: 'none'
+version: 0.0.1+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -8,8 +9,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  path_provider: ^2.1.2
+  path: ^1.8.3
+  shared_preferences: ^2.2.3
+  uuid: ^4.5.1
   http: ^1.2.2
-  path_provider: ^2.1.5
   llamadart: ^0.6.17
 
 dev_dependencies:
@@ -19,3 +23,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets: []
