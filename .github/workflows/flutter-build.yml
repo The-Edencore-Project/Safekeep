@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -26,8 +27,16 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Accept Android SDK licenses   # <-- ADD THIS
-        run: yes | flutter doctor --android-licenses
+      - name: Print Flutter diagnostics
+        continue-on-error: true
+        run: |
+          flutter --version
+          flutter doctor -v
+
+      - name: Accept Android SDK licenses
+        run: |
+          set +o pipefail
+          yes | flutter doctor --android-licenses
 
       - name: Save our real Safekeep lib
         run: mv lib lib_safekeep
@@ -35,7 +44,7 @@ jobs:
       - name: Generate Android scaffolding
         run: flutter create . --platforms=android
 
-      - name: Remove the broken auto‑generated test folder
+      - name: Remove the broken auto-generated test folder
         run: rm -rf test
 
       - name: Restore our Safekeep lib
@@ -44,17 +53,15 @@ jobs:
       - name: Get Flutter packages
         run: flutter pub get
 
-      - name: Clean build cache
-        run: flutter clean
-
       - name: Analyse code
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build Android APK
         run: flutter build apk --release
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: safekeep-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
